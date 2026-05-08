@@ -1,0 +1,7 @@
+{
+  "tests/test_ledger.py": true,
+  "tests/test_platforms.py": true,
+  "tests/test_score.py": true,
+  "tests/test_select.py": true,
+  "tests/test_submit.py": true
+}

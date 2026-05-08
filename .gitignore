@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Local credentials
+.env
+.env.*
+!.env.example
+
+# OS / editor noise
+.DS_Store
+.idea/
+.vscode/
+
+# Generated artifacts
+data/claim-queue.json
+data/PAUSED
+data/tripwire-ack.txt
+
+# Stream B private — never commit customer data
+streamb-customers/
+*.customer.csv

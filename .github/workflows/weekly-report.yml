@@ -1,0 +1,41 @@
+name: Weekly Report
+
+# Friday 17:00 UTC (12:00 CT). Regenerates playbook/weekly-review.md with KPIs
+# and updates docs/daily-charter-snapshot.md with the latest charter answers.
+
+on:
+  schedule:
+    - cron: "0 17 * * 5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Generate weekly review
+        run: python scripts/weekly_report.py
+
+      - name: Commit
+        run: |
+          git config user.name  "Jules Bounty Network"
+          git config user.email "jules@google.com"
+          git add playbook/weekly-review.md docs/daily-charter-snapshot.md 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "[ledger] weekly review $(date -u +%Y-%m-%d)"
+            git push
+          fi

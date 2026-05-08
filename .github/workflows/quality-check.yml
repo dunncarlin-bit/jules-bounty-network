@@ -1,0 +1,52 @@
+name: Quality Gate
+
+# Runs on every PR to this repo. Blocks merge if engine tests fail, lint fails,
+# or any policy file is touched without a CODEOWNERS approval.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Lint
+        run: ruff check .
+      - name: Tests
+        run: pytest -q
+
+  policy_guard:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Block self-modification of immutable policies
+        run: |
+          BASE="${{ github.event.pull_request.base.sha }}"
+          HEAD="${{ github.event.pull_request.head.sha }}"
+          AUTHOR="${{ github.event.pull_request.user.login }}"
+          changed=$(git diff --name-only "$BASE" "$HEAD")
+          touches_immutable=false
+          for f in policies/ethics.md AGENT.md; do
+            if echo "$changed" | grep -q "^$f$"; then
+              touches_immutable=true
+            fi
+          done
+          if [ "$touches_immutable" = "true" ] && [ "$AUTHOR" != "dunncarlin-bit" ]; then
+            echo "::error file=AGENT.md::Immutable file modified by non-human author $AUTHOR"
+            exit 1
+          fi

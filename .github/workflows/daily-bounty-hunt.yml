@@ -1,0 +1,111 @@
+name: Daily Bounty Hunt
+
+# Runs once a day at 13:00 UTC (08:00 CT). Selects the top-EV bounty, hands the
+# task to Jules. If selection returns nothing, the workflow exits cleanly with
+# a no-pick log committed to data/no-pick-log.md.
+
+on:
+  schedule:
+    - cron: "0 13 * * *"
+  workflow_dispatch:
+    inputs:
+      top_k:
+        description: "How many bounties to claim today (max 3)"
+        required: false
+        default: "1"
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: daily-bounty-hunt
+  cancel-in-progress: false
+
+env:
+  BOUNTY_NETWORK_OFFLINE: "0"
+  ALGORA_API_TOKEN: ${{ secrets.ALGORA_API_TOKEN }}
+  POLAR_API_TOKEN: ${{ secrets.POLAR_API_TOKEN }}
+  BOUNTYHUB_API_TOKEN: ${{ secrets.BOUNTYHUB_API_TOKEN }}
+
+jobs:
+  select:
+    name: Score + select today's bounty
+    runs-on: ubuntu-latest
+    outputs:
+      has_pick: ${{ steps.pick.outputs.has_pick }}
+      issue_url: ${{ steps.pick.outputs.issue_url }}
+      repo_full_name: ${{ steps.pick.outputs.repo_full_name }}
+      bounty_usd: ${{ steps.pick.outputs.bounty_usd }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Run selector
+        id: pick
+        run: |
+          python -m engine.select --top-k "${{ inputs.top_k || '1' }}"
+          if [ -f data/claim-queue.json ] && [ "$(jq 'length' data/claim-queue.json)" -gt 0 ]; then
+            echo "has_pick=true" >> "$GITHUB_OUTPUT"
+            echo "issue_url=$(jq -r '.[0].issue_url' data/claim-queue.json)" >> "$GITHUB_OUTPUT"
+            echo "repo_full_name=$(jq -r '.[0].repo_full_name' data/claim-queue.json)" >> "$GITHUB_OUTPUT"
+            echo "bounty_usd=$(jq -r '.[0].bounty_usd' data/claim-queue.json)" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_pick=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit ledger / no-pick log
+        run: |
+          git config user.name  "Jules Bounty Network"
+          git config user.email "jules@google.com"
+          git add data/claim-queue.json data/no-pick-log.md 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "[ledger] daily-hunt $(date -u +%Y-%m-%d)"
+            git push
+          fi
+
+  dispatch_jules:
+    name: Hand task to Jules
+    needs: select
+    if: needs.select.outputs.has_pick == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Jules task prompt
+        id: prompt
+        run: |
+          cat > /tmp/jules-prompt.md <<'EOF'
+          You are running on behalf of the Jules Bounty Network. Read AGENT.md
+          in the repository root before doing anything. Then resolve the issue
+          below following all rules in AGENT.md.
+
+          - Issue: ${{ needs.select.outputs.issue_url }}
+          - Bounty repo: ${{ needs.select.outputs.repo_full_name }}
+          - Bounty value: $${{ needs.select.outputs.bounty_usd }} USD
+
+          On completion, also commit a [ledger] entry updating data/ledger.csv
+          with the appropriate status (submitted/rejected). Do not edit any
+          file under policies/ in this run.
+          EOF
+          echo "path=/tmp/jules-prompt.md" >> "$GITHUB_OUTPUT"
+
+      - name: Invoke Jules
+        uses: google-labs-code/jules-action@v1
+        with:
+          prompt-file: ${{ steps.prompt.outputs.path }}
+          # Jules is given the operating repo as its working repo; it then
+          # operates on the *target* repo per AGENT.md. The action handles
+          # auth via the JULES_API_TOKEN secret.
+          api-token: ${{ secrets.JULES_API_TOKEN }}
+          target-repo: ${{ needs.select.outputs.repo_full_name }}

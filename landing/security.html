@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Security — TicketCloser</title>
+<style>
+  body { margin: 0; background: #0b0d10; color: #f5f5f5; font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 60px 20px; }
+  h1 { letter-spacing: -0.02em; }
+  h2 { margin-top: 36px; }
+  a { color: #60a5fa; }
+  code { background: #131618; padding: 2px 6px; border-radius: 4px; }
+  hr { border: 0; border-top: 1px solid #1f2326; margin: 36px 0; }
+  .muted { color: #9aa0a6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="muted"><a href="/">← Back</a></p>
+  <h1>Security &amp; data handling</h1>
+  <p class="muted">For prospective TicketCloser customers. Last updated 2026-05-08.</p>
+
+  <h2>Compute boundary</h2>
+  <p>All work happens inside Google Cloud VMs spun up by Jules per task. We never clone your code to a workstation we control. The VM is destroyed at task end.</p>
+
+  <h2>What we retain</h2>
+  <p>Metadata only: issue URL, PR URL, merge status, billing event. We do not store your source code outside the ephemeral Jules VM.</p>
+
+  <h2>Access scope</h2>
+  <p>We request only the GitHub repository scope necessary for the PR being delivered. No org-wide read. We act on issues labeled <code>ticketcloser</code>; nothing else.</p>
+
+  <h2>Revocability</h2>
+  <p>Revoke our GitHub App installation any time from your org settings. Active sessions terminate immediately. No clawback, no off-boarding fee.</p>
+
+  <h2>New dependencies</h2>
+  <p>No new third-party packages introduced into your repo without per-PR explicit approval recorded in the PR body.</p>
+
+  <h2>Vulnerability disclosure</h2>
+  <p>Email <a href="mailto:dunndarrington@gmail.com?subject=%5Bsecurity%5D">dunndarrington@gmail.com</a> with subject prefix <code>[security]</code>. Acknowledgement within 24 hours.</p>
+
+  <hr />
+  <p class="muted">This page mirrors <a href="https://github.com/dunncarlin-bit/jules-bounty-network/blob/main/SECURITY.md">SECURITY.md</a> in our public operating repository.</p>
+</div>
+</body>
+</html>

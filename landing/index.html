@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TicketCloser — Your Backlog, Closed</title>
+<meta name="description" content="No-merge-no-charge managed pull requests for resource-constrained startups. Forward your GitHub issues; we ship the PRs. You only pay when you hit Squash & Merge." />
+<style>
+  :root {
+    --bg: #0b0d10;
+    --fg: #f5f5f5;
+    --muted: #9aa0a6;
+    --accent: #34d399;
+    --accent-2: #60a5fa;
+    --card: #131618;
+    --line: #1f2326;
+    --max: 1080px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif; }
+  a { color: var(--accent-2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
+  header { padding: 28px 0; border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; }
+  .brand { font-weight: 700; letter-spacing: -0.01em; }
+  .brand span { color: var(--accent); }
+  nav a { color: var(--muted); margin-left: 24px; font-size: 15px; }
+  .hero { padding: 84px 0 56px; }
+  h1 { font-size: clamp(36px, 6vw, 64px); line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 22px; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lede { font-size: 19px; color: var(--muted); max-width: 720px; }
+  .cta { display: inline-block; margin-top: 36px; background: var(--accent); color: #0b0d10; font-weight: 700; padding: 14px 26px; border-radius: 999px; }
+  .cta:hover { text-decoration: none; opacity: 0.92; }
+  .cta-secondary { display: inline-block; margin-left: 12px; padding: 14px 22px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; }
+  section { padding: 64px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 30px; margin: 0 0 14px; letter-spacing: -0.01em; }
+  .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 28px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
+  .card h3 { margin: 0 0 8px; font-size: 18px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .pricing { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 28px; }
+  .price { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 28px; }
+  .price.featured { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .price h3 { margin: 0 0 6px; font-size: 20px; }
+  .price .amt { font-size: 32px; font-weight: 700; margin: 12px 0 4px; letter-spacing: -0.02em; }
+  .price .per { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+  .price ul { padding-left: 18px; margin: 0; color: var(--muted); }
+  .price li { margin-bottom: 6px; font-size: 15px; }
+  .proof { display: grid; gap: 12px; margin-top: 22px; }
+  .proof .row { display: flex; justify-content: space-between; padding: 12px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
+  .proof .row .repo { color: var(--accent-2); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .proof .row .pay { color: var(--accent); font-weight: 700; }
+  .proof .empty { color: var(--muted); padding: 16px; }
+  form { margin-top: 24px; display: flex; gap: 10px; flex-wrap: wrap; max-width: 560px; }
+  input[type=email] { flex: 1; min-width: 240px; background: var(--card); border: 1px solid var(--line); color: var(--fg); padding: 12px 14px; border-radius: 999px; font-size: 15px; }
+  input[type=email]:focus { outline: none; border-color: var(--accent); }
+  button { background: var(--accent); color: #0b0d10; font-weight: 700; padding: 12px 22px; border-radius: 999px; border: 0; cursor: pointer; font-size: 15px; }
+  button:hover { opacity: 0.92; }
+  .faq { margin-top: 28px; }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { color: var(--muted); margin: 10px 0 0; }
+  footer { padding: 40px 0 60px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .badge { display: inline-block; padding: 4px 10px; background: rgba(52, 211, 153, 0.12); color: var(--accent); border-radius: 999px; font-size: 13px; font-weight: 600; margin-bottom: 18px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">Ticket<span>Closer</span></div>
+    <nav>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#proof">Proof</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap hero">
+  <span class="badge">Powered by Google Jules · No merge, no charge</span>
+  <h1>Your backlog, <em>closed</em>.<br/>Forward issues. Get merged PRs.</h1>
+  <p class="lede">
+    TicketCloser ships pull requests against your GitHub issues using an autonomous coding agent that runs in isolated Google Cloud VMs. We bill per merged PR. If your team doesn't hit Squash &amp; Merge, you don't pay. That's the whole pricing model.
+  </p>
+  <a class="cta" href="#waitlist">Join the waitlist</a>
+  <a class="cta-secondary" href="#how">How it works →</a>
+</div>
+
+<section id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="lede">Four steps. None of them involve a sales call.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>1. Connect your repo</h3>
+        <p>Install our GitHub App on the repos you want triaged. Scope is limited to the issues you label <code>ticketcloser</code>.</p>
+      </div>
+      <div class="card">
+        <h3>2. Label your issues</h3>
+        <p>Tag any issue with <code>ticketcloser</code>. We pick it up within an hour and quote a per-PR price based on scope.</p>
+      </div>
+      <div class="card">
+        <h3>3. We ship the PR</h3>
+        <p>Jules runs in an isolated Google Cloud VM, opens a draft PR with tests, lint clean, and a full rollback note. Median time-to-PR: under 48 hours.</p>
+      </div>
+      <div class="card">
+        <h3>4. Merge or walk</h3>
+        <p>Squash &amp; Merge → we invoice. Don't merge → no invoice. Ever.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <h2>Pricing</h2>
+    <p class="lede">Pay-per-PR or monthly retainer. Cancel any time. No-merge-no-charge applies to both.</p>
+    <div class="pricing">
+      <div class="price">
+        <h3>Per PR</h3>
+        <div class="amt">$99 – $799</div>
+        <div class="per">priced at quote, billed at merge</div>
+        <ul>
+          <li>Quote within 1 hour</li>
+          <li>Draft PR in &lt; 48h</li>
+          <li>30-day regression warranty</li>
+          <li>No subscription</li>
+        </ul>
+      </div>
+      <div class="price featured">
+        <h3>Retainer · 12 PRs/mo</h3>
+        <div class="amt">$3,000 / mo</div>
+        <div class="per">$250/PR effective rate · most popular</div>
+        <ul>
+          <li>Priority queue</li>
+          <li>Slack channel for triage</li>
+          <li>Unused PRs roll to next month</li>
+          <li>30-day regression warranty</li>
+        </ul>
+      </div>
+      <div class="price">
+        <h3>Retainer · 30 PRs/mo</h3>
+        <div class="amt">$7,000 / mo</div>
+        <div class="per">$233/PR effective rate</div>
+        <ul>
+          <li>Dedicated workflow integration</li>
+          <li>Custom labels &amp; routing</li>
+          <li>Quarterly business review</li>
+          <li>30-day regression warranty</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="proof">
+  <div class="wrap">
+    <h2>Proof of work</h2>
+    <p class="lede">Every merged PR from Stream A is a public receipt. This list pulls from <code>data/ledger.csv</code> in our operating repo.</p>
+    <div class="proof" id="proof-list">
+      <div class="empty">Live ledger loads from GitHub. <a href="https://github.com/dunncarlin-bit/jules-bounty-network/blob/main/data/ledger.csv">View raw ledger →</a></div>
+    </div>
+  </div>
+</section>
+
+<section id="waitlist">
+  <div class="wrap">
+    <h2>Join the waitlist</h2>
+    <p class="lede">First 25 teams get founding-customer pricing locked at $79/PR for 12 months. Drop your email.</p>
+    <form action="https://formspree.io/f/REPLACE_ME" method="POST" id="wl-form">
+      <input type="email" name="email" required placeholder="you@yourstartup.com" />
+      <input type="hidden" name="source" value="ticketcloser-landing" />
+      <button type="submit">Get early access</button>
+    </form>
+    <p style="color: var(--muted); font-size: 13px; margin-top: 12px;">No spam. One email when we open the next 5 slots. Unsubscribe instantly.</p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>FAQ</h2>
+    <div class="faq">
+      <details>
+        <summary>Wait — an AI is shipping code to my repo?</summary>
+        <p>Yes. Every PR discloses Jules' authorship in the body and commit trailers. Your team reviews exactly like any contributor's PR. The merge button is yours.</p>
+      </details>
+      <details>
+        <summary>What if it ships something that breaks production?</summary>
+        <p>Two safeguards. (1) Our quality gate blocks any PR that fails your CI or our static analysis. (2) Every merged PR carries a 30-day regression warranty — if it breaks something, we ship the fix free.</p>
+      </details>
+      <details>
+        <summary>How is my code protected?</summary>
+        <p>Jules clones your repo into an isolated Google Cloud VM that's destroyed at task end. We never store your source. See our <a href="/security">SECURITY.md</a>.</p>
+      </details>
+      <details>
+        <summary>What languages do you support?</summary>
+        <p>TypeScript, JavaScript, Python, Go, Rust, Java today. Other languages on request — we'll be honest if our merge rate isn't there yet.</p>
+      </details>
+      <details>
+        <summary>What if you don't want to take my issue?</summary>
+        <p>You'll hear within an hour with the reason. Common skips: ambiguous acceptance criteria, security-critical paths, missing CI. We won't quote on something we can't reliably ship.</p>
+      </details>
+      <details>
+        <summary>Why "no-merge-no-charge"?</summary>
+        <p>Because effort isn't your problem — outcomes are. If our PR isn't worth merging, we shouldn't get paid. It also keeps our incentives honest: we ship quality, not quantity.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>© 2026 Jules Bounty Network · TicketCloser</div>
+    <div>
+      <a href="https://github.com/dunncarlin-bit/jules-bounty-network">Open source operating layer</a> · <a href="mailto:dunndarrington@gmail.com">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Lazy-render the proof feed from GitHub raw CSV. Best-effort; falls back gracefully.
+(async function loadProof() {
+  const url = "https://raw.githubusercontent.com/dunncarlin-bit/jules-bounty-network/main/data/ledger.csv";
+  try {
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) return;
+    const text = await res.text();
+    const lines = text.trim().split(/\r?\n/);
+    if (lines.length < 2) return;
+    const header = lines[0].split(",");
+    const idx = (k) => header.indexOf(k);
+    const merged = lines.slice(1)
+      .map(l => l.split(","))
+      .filter(c => c[idx("status")] === "merged")
+      .slice(-10).reverse();
+    if (!merged.length) return;
+    const list = document.getElementById("proof-list");
+    list.innerHTML = "";
+    for (const c of merged) {
+      const row = document.createElement("div");
+      row.className = "row";
+      const repo = c[idx("repo_full_name")] || "—";
+      const pay = c[idx("payout_usd")] || "0";
+      const ts = (c[idx("ts")] || "").slice(0, 10);
+      row.innerHTML = `<div class="repo">${repo}</div><div>${ts}</div><div class="pay">$${parseFloat(pay).toFixed(0)}</div>`;
+      list.appendChild(row);
+    }
+  } catch (e) { /* keep fallback */ }
+})();
+</script>
+</body>
+</html>

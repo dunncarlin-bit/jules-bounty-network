@@ -1,0 +1,2 @@
+# Runtime — kept minimal so the engine boots in any GH Actions runner without surprises.
+# Dependencies should be added grudgingly. Stdlib first.
