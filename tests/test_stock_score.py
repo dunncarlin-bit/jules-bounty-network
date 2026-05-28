@@ -1,6 +1,7 @@
 from engine.stock_models import StockCandidate
 from engine.stock_score import score_stock
 
+
 def test_score_stock_momentum():
     c = StockCandidate(
         symbol="NVDA",
