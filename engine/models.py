@@ -11,8 +11,7 @@ from datetime import datetime
 try:
     from datetime import UTC  # Python 3.11+
 except ImportError:  # pragma: no cover
-    from datetime import timezone as _tz
-    UTC = _tz.utc
+    UTC = UTC
 
 SUPPORTED_LANGUAGES = frozenset({
     "TypeScript", "JavaScript", "Python", "Go", "Rust", "Java",

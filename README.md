@@ -3,91 +3,62 @@
 > A self-managing GitHub repository where **Google Jules is the COO**. Jules picks bounties, ships PRs, books revenue, and updates its own operating policies.
 
 [![Daily Hunt](https://github.com/dunncarlin-bit/jules-bounty-network/actions/workflows/daily-bounty-hunt.yml/badge.svg)](https://github.com/dunncarlin-bit/jules-bounty-network/actions/workflows/daily-bounty-hunt.yml)
+[![Stream C](https://github.com/dunncarlin-bit/jules-bounty-network/actions/workflows/stream-c.yml/badge.svg)](https://github.com/dunncarlin-bit/jules-bounty-network/actions/workflows/stream-c.yml)
 [![Weekly Report](https://github.com/dunncarlin-bit/jules-bounty-network/actions/workflows/weekly-report.yml/badge.svg)](https://github.com/dunncarlin-bit/jules-bounty-network/actions/workflows/weekly-report.yml)
-[![Quality Gate](https://github.com/dunncarlin-bit/jules-bounty-network/actions/workflows/quality-check.yml/badge.svg)](https://github.com/dunncarlin-bit/jules-bounty-network/actions/workflows/quality-check.yml)
 
 ---
 
 ## What this is
 
-A two-stream autonomous business:
+A three-stream autonomous business:
 
 | Stream | Product | Customer | How it makes money |
 |---|---|---|---|
-| **A** | OSS Bounty Hunting | Bounty platforms (Algora, Polar, BountyHub) | Jules picks issues with high expected value, codes a fix, ships a PR, collects the bounty |
-| **B** | TicketCloser (managed-PR SaaS) | Resource-constrained startups + solo founders | Customers forward GitHub issues; Jules quotes & ships; we bill per merged PR or monthly retainer |
+| **A** | OSS Bounty Hunting | Bounty platforms | Jules picks issues with high EV, ships PRs, collects bounties |
+| **B** | TicketCloser | Startups | Managed-PR SaaS; billed per merged PR |
+| **C** | Stock Watcher | Internal | Momentum-based stock/options alerts with $20 daily risk cap |
 
-Stream A funds runtime and produces public proof-of-work. Stream B compounds — every Stream A merge is a marketing asset for Stream B.
+Stream A/B fund operations. Stream C identifies high-profit trading avenues via Alpaca.
 
-## Why this is novel
+## Quickstart (Stream C - Stock Watcher)
 
-Manual bounty hunters exist. AI-assisted PRs exist. **Fully autonomous selection + execution + submission + ledger, with the agent self-modifying the policies inside its own repository, has not been shipped at scale.** Jules' async cloud-VM architecture is what makes a human-out-of-the-loop loop credible — it can run for an hour on a single issue without our supervision.
+To enable Stream C notifications, you must set the following GitHub Secrets:
 
-## How "Jules is the COO" actually works
+1.  **Alpaca Keys**: `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` (Get from [Alpaca](https://alpaca.markets)).
+2.  **Telegram Bot**: `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`.
+    -   **Bot Token**: Message [@BotFather](https://t.me/botfather) on Telegram to create a bot.
+    -   **Chat ID**: Message [@userinfobot](https://t.me/userinfobot) to get your ID.
 
-1. **`AGENT.md`** is Jules' charter. It defines what to take, what to skip, quality gates, and the transparency contract. Jules reads it on every task.
-2. **`engine/`** scores bounties by expected value (`EV = bounty × P(merge) ÷ hours_estimate`) using a model trained on this repo's own ledger.
-3. **`.github/workflows/daily-bounty-hunt.yml`** triggers Jules on a cron via the official `google-labs-code/jules-action`. Jules picks the top-EV bounty, claims it, opens a PR.
-4. **`data/ledger.csv`** is the source of truth on revenue. Jules updates it via PR after each merge or rejection — we never edit it by hand.
-5. **`playbook/weekly-review.md`** is regenerated every Friday by the weekly-report workflow with KPIs.
-6. **Quality gate** (`workflows/quality-check.yml`) blocks PRs that fail tests, lint, or the transparency contract. No drive-by garbage.
+**Note:** Ensure this repository is set to **PRIVATE** to protect your API keys and trading signals.
 
-## Quickstart (humans)
+## How it works
 
-```bash
-git clone https://github.com/dunncarlin-bit/jules-bounty-network
-cd jules-bounty-network
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-pytest                          # confirm engine works
-python -m engine.select --dry-run    # see what Jules would pick today
-```
+1.  **`AGENT.md`**: Jules' operating manual. Now includes Stream C risk management rules.
+2.  **`engine/select_stocks.py`**: Hourly selector for Stream C that scores momentum/volume.
+3.  **`engine/notify.py`**: Sends formatted alerts to Telegram with Target and Stop Loss prices.
+4.  **`data/stock_ledger.csv`**: Tracks all notified signals and daily risk usage.
 
-Then push to `dunncarlin-bit/jules-bounty-network` and follow `runbook/day0-setup.md` to wire Jules + GitHub Actions secrets.
-
-## Repo layout
+## Repo layout (New Stream C Additions)
 
 ```
 jules-bounty-network/
-├── AGENT.md                  # Jules' operating manual (the brain)
-├── CHARTER.md                # What we sell, who we serve, what they fear
-├── engine/                   # Selection + scoring + submission
-│   ├── score.py              # EV scoring
-│   ├── select.py             # Daily picker
-│   ├── submit.py             # PR submission helper
-│   ├── ledger.py             # Revenue ledger I/O
-│   └── platforms/            # Algora, Polar, BountyHub adapters
-├── policies/                 # The rules of engagement
-│   ├── acceptance-criteria.md
-│   ├── quality-gates.md
-│   ├── ethics.md
-│   └── risk-register.md
-├── data/                     # Source-of-truth state
-│   ├── ledger.csv            # Earnings (Jules-edited only)
-│   ├── claimed.csv           # Currently working
-│   └── rejected.csv          # Lessons from rejections
-├── playbook/                 # Strategy + review docs
-│   ├── daily-loop.md
-│   ├── growth-strategy.md
-│   └── weekly-review.md
-├── runbook/                  # Human ops docs
-│   ├── day0-setup.md
-│   ├── 30-day-plan.md
-│   └── troubleshooting.md
-├── .github/workflows/        # Automation
-│   ├── daily-bounty-hunt.yml
-│   ├── weekly-report.yml
-│   └── quality-check.yml
-├── landing/                  # Stream B marketing site (Vercel-deploy)
-│   └── index.html
-├── tests/                    # pytest suite
-└── docs/                     # Architecture, ADRs, FAQ
+├── engine/
+│   ├── platforms/
+│   │   └── alpaca.py          # Alpaca API adapter
+│   ├── stock_models.py        # Stream C data structures
+│   ├── stock_score.py         # Momentum scoring logic
+│   ├── select_stocks.py       # Stream C orchestration
+│   └── notify.py              # Telegram notification utility
+├── policies/
+│   └── stream-c.md            # Stream C risk policy
+└── .github/workflows/
+    └── stream-c.yml           # Hourly watcher workflow
 ```
 
 ## License
 
-MIT. The OSS components (engine, policies, runbook) are open. The ledger is private business data and is gitignored from public forks.
+MIT. The ledger and private trading data are gitignored or protected by repo privacy.
 
 ## Contact
 
-Built and operated by Darrington Dunn ([dunndarrington@gmail.com](mailto:dunndarrington@gmail.com)) with Google Jules as the autonomous operator.
+Built and operated by Darrington Dunn with Google Jules as the autonomous operator.
